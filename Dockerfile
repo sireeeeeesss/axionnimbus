@@ -17,7 +17,7 @@ ENV NIMBUS_SHARE=/opt/nimbus
 # - xdg-user-dirs: KDE wants these to place Desktop/Pictures correctly
 # - kde-settings + plasma-workspace bits are already in the base image
 RUN set -eux; \
-    dnf install -y --setopt=install_weak_deps=False \
+    dnf install -y --setopt=install_weak_deps=False --skip-unavailable \
         ImageMagick \
         flatpak \
         xdg-user-dirs \
@@ -31,7 +31,6 @@ RUN set -eux; \
         sassc \
         glib2-devel \
         gtk-murrine-engine \
-        gnome-themes-extra \
         papirus-icon-theme \
     ; \
     dnf clean all; \
