@@ -7,7 +7,7 @@ Built on top of [linuxserver.io webtop](https://docs.linuxserver.io/images/docke
 
 - **kasmVNC stream** on `http://localhost:3000` (and HTTPS on `:3001`)
 - **Frutiger Aero / macOS fusion** vibe — WhiteSur or Sweet KDE theme, heavy KWin blur, translucency & contrast effects
-- **Procedural portal wallpaper** — ImageMagick rolls a brand-new glowing `NIMBUS` wallpaper on *every* container boot
+- **Default wallpaper** — leaves the stock webtop/plasma background unless you set `NIMBUS_WALLPAPER` (optional). On boot, stale generated wallpaper entries in `plasma-org.kde.plasma.desktop-appletsrc` are stripped unless `NIMBUS_RESET_WALLPAPER=false`.
 - **Flatpak** pre-wired with Flathub — first boot installs **Firefox** and **Sober/Vinegar** (Roblox)
 - **Auto-applied** theme + blur on every start, zero manual settings-fiddling
 
@@ -21,8 +21,7 @@ Nimbus/
     ├── custom-cont-init.d/
     │   └── 10-nimbus-init.sh        # runs at every boot (lsio s6 hook)
     └── opt/nimbus/bin/
-        ├── generate-wallpaper.sh    # ImageMagick portal generator
-        └── apply-theme.sh           # KDE look-and-feel + KWin blur
+        └── apply-theme.sh           # KDE look-and-feel + KWin blur (+ optional wallpaper)
 ```
 
 ## Build
@@ -46,6 +45,7 @@ docker run -d \
   -e PGID=1000 \
   -e TZ=Etc/UTC \
   -e TITLE=Nimbus \
+  -e NIMBUS_PANEL_OPACITY=translucent \
   nimbus
 ```
 
@@ -59,18 +59,21 @@ docker rm -f nimbus 2>/dev/null; \
 docker run -d --name nimbus --restart unless-stopped \
   -p 3000:3000 -p 3001:3001 --shm-size=1g \
   --security-opt seccomp=unconfined \
-  -v nimbus-config:/config nimbus
+  -v nimbus-config:/config \
+  nimbus
 ```
 
 ## Notes on the flex
 
+- **Optional custom wallpaper:** `-v /host/wall.jpg:/config/Pictures/wall.jpg:ro -e NIMBUS_WALLPAPER=/config/Pictures/wall.jpg`
+- **Panel glass:** set `-e NIMBUS_PANEL_OPACITY=translucent` (default) or `adaptive` / `opaque` — tweaks panel translucency + floating dock + stronger blur/contrast in `apply-theme.sh`
 - **Why `--shm-size=1g`?** Chromium-based apps (Firefox, Sober) eat shared memory — without this you'll get black frames.
 - **Why `seccomp=unconfined`?** Flatpak sandboxes need a few syscalls Docker blocks by default. If your host policy is strict, swap in a proper profile.
 - **Persisting state:** the `nimbus-config` volume holds `/config` (your home, KDE settings, installed Flatpaks). Nuke the volume to reset to factory glass.
-- **Re-roll wallpaper without restarting:**
+- **Apply theme / optional wallpaper without restarting:**
   ```bash
-  docker exec -u abc nimbus /opt/nimbus/bin/generate-wallpaper.sh
-  docker exec -u abc nimbus /opt/nimbus/bin/apply-theme.sh
+  docker exec nimbus /opt/nimbus/bin/apply-theme.sh
+  docker exec nimbus /opt/nimbus/bin/apply-theme.sh /config/Pictures/wall.jpg
   ```
 - **Roblox:** Sober is the recommended Flatpak these days (Vinegar is the fallback). The init script tries Sober first.
 
@@ -80,5 +83,5 @@ docker run -d --name nimbus --restart unless-stopped \
 | --- | --- |
 | Blur looks flat | KWin needs GPU accel; add `--device /dev/dri` to `docker run` if you have a GPU |
 | Flatpak install fails on first boot | Check network; re-run `docker exec nimbus /custom-cont-init.d/10-nimbus-init.sh` |
-| Wallpaper didn't change | The apply happens pre-session. Run the two `docker exec` commands above |
+| Wallpaper didn't change | Only applies if `NIMBUS_WALLPAPER` is set to a real file; run `docker exec nimbus /opt/nimbus/bin/apply-theme.sh /config/Pictures/your.jpg` |
 | Plasma is frozen | `docker exec -u abc nimbus qdbus org.kde.KWin /KWin reconfigure` |

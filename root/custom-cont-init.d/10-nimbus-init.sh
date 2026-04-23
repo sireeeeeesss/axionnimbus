@@ -15,12 +15,8 @@ mkdir -p \
     "$USER_HOME/.config" \
     "$USER_HOME/.local/share/applications"
 
-# -------- every-boot: roll a fresh portal wallpaper --------
-/opt/nimbus/bin/generate-wallpaper.sh "$USER_HOME/Pictures/nimbus-wallpaper.png" || \
-    echo "[nimbus] wallpaper gen failed, carrying on"
-
-# -------- every-boot: re-apply glass theme + kwin blur --------
-/opt/nimbus/bin/apply-theme.sh "$USER_HOME/Pictures/nimbus-wallpaper.png" || \
+# -------- every-boot: glass theme + kwin blur (default webtop wallpaper) --------
+/opt/nimbus/bin/apply-theme.sh || \
     echo "[nimbus] theme apply failed, carrying on"
 
 # -------- first-boot only: flatpak apps --------

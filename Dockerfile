@@ -11,15 +11,15 @@ ENV NIMBUS_HOME=/config
 ENV NIMBUS_SHARE=/opt/nimbus
 
 # ---------- system deps ----------
-# - ImageMagick: procedural wallpaper generation
 # - flatpak: for Vinegar/Sober (Roblox) + Firefox etc.
+# - python3: small helper to strip stale plasma wallpaper entries safely
 # - git/curl/unzip/wget: theme installers
 # - xdg-user-dirs: KDE wants these to place Desktop/Pictures correctly
 # - kde-settings + plasma-workspace bits are already in the base image
 RUN set -eux; \
     dnf install -y --setopt=install_weak_deps=False --skip-unavailable \
-        ImageMagick \
         flatpak \
+        python3 \
         xdg-user-dirs \
         xdg-desktop-portal \
         xdg-desktop-portal-kde \
@@ -57,7 +57,6 @@ RUN set -eux; \
 COPY root/ /
 
 RUN chmod +x \
-    /opt/nimbus/bin/generate-wallpaper.sh \
     /opt/nimbus/bin/apply-theme.sh \
     /custom-cont-init.d/10-nimbus-init.sh
 
